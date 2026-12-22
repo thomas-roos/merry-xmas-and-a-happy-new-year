@@ -20,8 +20,8 @@
         "meta-unkernel": {
             "git-remote": {
                 "remotes": { "origin": { "uri": "https://github.com/thomas-roos/meta-unkernel.git" } },
-                "branch": "tiny",
-                "rev": "8d46555fcd1d408303f36b78a18070fbceab805d"
+                "branch": "master",
+                "rev": "3dbb6174617648975630c5d680e5001bfadf62b1"
             },
             "path": "meta-unkernel"
         }
