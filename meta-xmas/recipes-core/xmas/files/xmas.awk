@@ -31,36 +31,43 @@ function size(   l, a) {
 function wipe() { split("", still); out = "\033[0m\033[2J" }
 function status(s) { out = out "\033[" (H + 1) ";1H\033[0;2m\033[K" substr(s, 1, W - 1) "\033[0m" }
 
-# Letters of 5 rows.
+# Letters of 5 rows, drawn solid: a dot of the font is two columns of colour.
 function font(   i, j, n, l, a) {
-	n = split("A .#. #.# ### #.# #.#|D ##. #.# #.# #.# ##.|E ### #.. ##. #.. ###|H #.# #.# ### #.# #.#|" \
-		"M #...# ##.## #.#.# #...# #...#|N #..# ##.# #.## #..# #..#|P ##. #.# ##. #.. #..|R ##. #.# ##. #.# #.#|" \
-		"S .## #.. .#. ..# ##.|W #...# #...# #.#.# ##.## #...#|X #.# #.# .#. #.# #.#|Y #.# #.# .#. .#. .#.|" \
-		"0 ### #.# #.# #.# ###|1 .#. ##. .#. .#. ###|2 ### ..# ### #.. ###|3 ### ..# .## ..# ###|4 #.# #.# ### ..# ..#|" \
-		"5 ### #.. ### ..# ###|6 ### #.. ### #.# ###|7 ### ..# .#. .#. .#.|8 ### #.# ### #.# ###|9 ### #.# ### ..# ###", l, "|")
+	n = split("A ### #.# ### #.# #.#|E ### #.. ##. #.. ###|H #.# #.# ### #.# #.#|M #...# ##.## #.#.# #...# #...#|" \
+		"N #..# ##.# #.## #..# #..#|P ### #.# ### #.. #..|R ##. #.# ##. #.# #.#|S ### #.. ### ..# ###|" \
+		"W #...# #...# #.#.# ##.## #...#|X #.# #.# .#. #.# #.#|Y #.# #.# ### .#. .#.|" \
+		"0 ### #.# #.# #.# ###|1 .#. ##. .#. .#. ###|2 ### ..# ### #.. ###|3 ### ..# ### ..# ###|4 #.# #.# ### ..# ..#|" \
+		"5 ### #.. ### ..# ###|6 ### #.. ### #.# ###|7 ### ..# ..# ..# ..#|8 ### #.# ### #.# ###|9 ### #.# ### ..# ###", l, "|")
 	for (i = 1; i <= n; i++) {
 		split(l[i], a, " ")
-		for (j = 1; j <= 5; j++) { glyph[a[1], j] = a[j + 1]; gsub(/\./, " ", glyph[a[1], j]) }
+		for (j = 1; j <= 5; j++) glyph[a[1], j] = a[j + 1]
 	}
 }
 function wide(s,   i, w) {
-	for (i = 1; i <= length(s); i++) w += (substr(s, i, 1) == " " ? 2 : length(glyph[substr(s, i, 1), 1])) + 1
-	return w - 1
+	for (i = 1; i <= length(s); i++) w += substr(s, i, 1) == " " ? 4 : 2 * length(glyph[substr(s, i, 1), 1]) + 2
+	return w - 2
 }
-function big(y, s, c1, c2,   i, j, x, ch) {
-	x = int((W - wide(s)) / 2) + 1
+# A colour for each word. Nothing shows between the dots, for the snow to
+# stay out of the letters.
+function big(y, s, c1, c2,   i, j, k, x, ch, c, bg) {
+	x = int((W - wide(s)) / 2) + 1; c = c1
 	for (i = 1; i <= length(s); i++) {
 		ch = substr(s, i, 1)
-		if (ch == " ") { x += 3; continue }
-		for (j = 1; j <= 5; j++) put(y + j - 1, x, i % 2 ? c1 : c2, glyph[ch, j])
-		x += length(glyph[ch, 1]) + 1
+		if (ch == " ") { x += 4; c = c == c1 ? c2 : c1; continue }
+		for (j = 1; j <= 5; j++) for (k = 0; k < 2 * length(glyph[ch, 1]) + 2; k++) {
+			bg = substr(glyph[ch, j], int(k / 2) + 1, 1) == "#" ? "\033[48;5;" c "m" : ""
+			if (x + k < 1 || x + k > W || y + j - 1 > H) continue
+			still[y + j - 1, x + k] = "\033[" (y + j - 1) ";" (x + k) "H" bg " \033[0m"
+			out = out still[y + j - 1, x + k]
+		}
+		x += 2 * length(glyph[ch, 1]) + 2
 	}
 }
 # One line, or one per word where it does not fit; the row below it.
 function banner(y, s, c1, c2,   i, n, a) {
-	if (wide(s) <= W - 2) { big(y, s, c1, c2); return y + 6 }
+	if (wide(s) <= W) { big(y, s, c1, c2); return y + 6 }
 	n = split(s, a, " ")
-	for (i = 1; i <= n; i++) { big(y, a[i], c1, c2); y += 6 }
+	for (i = 1; i <= n; i++) { big(y, a[i], i % 2 ? c1 : c2, c2); y += 6 }
 	return y
 }
 
@@ -86,7 +93,7 @@ function tree(top,   h, i, j, x, row, mid) {
 
 function xmas(   f, i, n, y, x, below, g, gy, gx, gl) {
 	wipe()
-	below = banner(2, "MERRY XMAS", 196, 46)
+	below = banner(2, "MERRY XMAS", 196, 40)
 	if (H - 3 - below < 5) below = H - 8
 	for (i = 1; i <= W; i++) put(H, i, 255, rnd(4) ? "#" : "@")
 	tree(below)
@@ -169,8 +176,8 @@ function newyear(   f, i, y, t, nr, ry, rx, rt) {
 		for (y = int(H / 2) - 3; y < int(H / 2) + 2; y++) { out = out "\033[" y ";1H\033[K"; for (t = 1; t <= W; t++) delete still[y, t] }
 	}
 	y = int(H / 5)
-	if (wide("HAPPY NEW YEAR") > W - 2) y = 2
-	y = banner(y, "HAPPY NEW YEAR", 226, 214)
+	if (wide("HAPPY NEW YEAR") > W) y = 2
+	y = banner(y, "HAPPY NEW YEAR", 226, 208)
 	big(y + 1, year "", 51, 87)
 	for (i = 1; i <= 3; i++) burst(int(H / 3) + rnd(4), int(W * i / 4))
 	for (f = 0; f < 260; f++) {
