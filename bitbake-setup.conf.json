@@ -1,0 +1,44 @@
+{
+    "version": "1.0",
+    "description": "A tiny Linux distribution that boots in the browser into an ASCII Christmas animation, on unkernel",
+    "sources": {
+        "bitbake": {
+            "git-remote": {
+                "remotes": { "origin": { "uri": "https://git.openembedded.org/bitbake" } },
+                "branch": "master",
+                "rev": "0dd44b5d62e9a820eb0a672c85a65777b5dcca28"
+            }
+        },
+        "openembedded-core": {
+            "git-remote": {
+                "remotes": { "origin": { "uri": "https://git.openembedded.org/openembedded-core" } },
+                "branch": "master",
+                "rev": "def7a72e6c33688619f567049194f6808b5849c8"
+            },
+            "path": "openembedded-core"
+        },
+        "meta-unkernel": {
+            "git-remote": {
+                "remotes": { "origin": { "uri": "https://github.com/thomas-roos/meta-unkernel.git" } },
+                "branch": "tiny",
+                "rev": "8d46555fcd1d408303f36b78a18070fbceab805d"
+            },
+            "path": "meta-unkernel"
+        }
+    },
+    "bitbake-setup": {
+        "configurations": [
+            {
+                "name": "xmas",
+                "description": "xmas-image and its kernel",
+                "bb-layers": [ "openembedded-core/meta", "meta-unkernel" ],
+                "bb-layers-file-relative": [ "meta-xmas" ],
+                "oe-fragments": [
+                    "oe-core/yocto/sstate-mirror-cdn",
+                    "distro/unkernel-tiny",
+                    "machine/unkernel"
+                ]
+            }
+        ]
+    }
+}

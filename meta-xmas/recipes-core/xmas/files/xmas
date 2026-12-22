@@ -1,0 +1,11 @@
+#!/bin/sh
+# Merry Xmas and a Happy New Year, until Ctrl+C.
+up=$(cut -d' ' -f1 /proc/uptime)
+printf '\033[?25l'
+# In the background, for the trap to end it: awk ignores Ctrl+C in system().
+awk -v up="$up" -v kernel="$(uname -sr)" -f "${XMAS_AWK:-/usr/share/xmas/xmas.awk}" &
+trap 'kill $! 2>/dev/null' INT TERM
+wait $!
+wait
+printf '\033[0m\033[?25h\033[2J\033[H'
+printf '\n  This is a real %s, in your browser.\n  Try: xmas, ls, top, vi /usr/share/xmas/xmas.awk\n\n' "$(uname -sr)"

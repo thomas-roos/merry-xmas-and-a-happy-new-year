@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Merry Xmas and a Happy New Year</title>
+	<meta name="description" content="A Linux that boots in your browser and wishes you a Merry Xmas and a Happy New Year.">
+	<meta property="og:title" content="Merry Xmas and a Happy New Year">
+	<meta property="og:description" content="A real Linux, about 1.3 MB, that boots in your browser into an ASCII animation.">
+	<style>
+		html, body { margin: 0; height: 100%; background: #04143A; color: #fff; }
+		#card { display: grid; place-content: center; height: 100%; margin: 0; font: 15px/1.2 monospace; }
+		#term { position: fixed; inset: 0; background: #04143A; visibility: hidden; }
+		.booted { overflow: hidden; }
+		.booted #term { visibility: visible; }
+		/* Here and not on #term: the fit addon only subtracts the terminal's own padding. */
+		#term .xterm { height: 100%; padding: 8px; }
+		#term .xterm-viewport { scrollbar-width: none; }
+	</style>
+</head>
+<body>
+	<!-- What stays where the browser cannot run the kernel. -->
+	<pre id="card">
+               *
+              /^\
+             /^o^\
+            /o^^^o\
+             /^^^\
+            /^o^^^\
+           /^^^o^^^\
+          /o^^^^^o^^\
+              |||
+              |||
+
+       MERRY XMAS and a
+        HAPPY NEW YEAR
+</pre>
+	<div id="term"></div>
+	<script type="module" src="os/boot.mjs"></script>
+</body>
+</html>
